@@ -1,4 +1,4 @@
-/* Mozora shell styles. Built on the host tokens from assets/style.css (brief section 12); Mozora adds
+/* Mozora shell styles. Built on the host tokens from assets/tokens.css (brief section 12); Mozora adds
    only --mz-* tokens and never restyles host classes. Status text tokens are AA-safe in both themes. */
 :root {
   --mz-space-1: 4px;

@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#667eea">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F4F6FA" id="themeColorMeta">
   <title>Mokza Studios — Independent Game Studio</title>
   <meta name="description" content="Mokza Studios is an independent game studio building exceptional digital experiences. Explore our portfolio, Roblox projects, and community.">
   <meta name="author" content="Mokza Studios">
@@ -14,7 +15,7 @@
   <meta property="og:url" content="https://mokza-studios.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="/assets/logo.png">
   <link rel="apple-touch-icon" href="/assets/logo.png">
   <script>
@@ -23,8 +24,10 @@
       try { t = localStorage.getItem('mokza_theme_forced'); } catch (e) {}
       if (t !== 'light' && t !== 'dark') t = (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', t);
+      var m = document.getElementById('themeColorMeta'); if (m) m.setAttribute('content', t === 'dark' ? '#111722' : '#F4F6FA');
     })();
   </script>
+  <link rel="stylesheet" href="/assets/tokens.css">
   <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
@@ -63,7 +66,7 @@
         <div class="nav-links" id="navbarLinks"></div>
         <div class="nav-actions">
           <span id="sessionTimer"></span>
-          <button class="settings-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle theme"><svg viewBox="0 0 24 24" id="themeIcon"></svg></button>
+          <div class="theme-switch" id="themeSwitch" role="group" aria-label="Theme"><button type="button" class="theme-switch-btn" data-theme-value="light" aria-pressed="false" aria-label="Light theme" title="Light theme" onclick="setThemeChoice('light')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button><button type="button" class="theme-switch-btn" data-theme-value="dark" aria-pressed="false" aria-label="Dark theme" title="Dark theme" onclick="setThemeChoice('dark')"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div>
           <button class="nav-btn hidden" id="accountBtn" onclick="showAccountModal()" title="My account"><span id="accountBtnLabel">Account</span></button>
           <button class="nav-btn hidden" id="adminBtn" onclick="openAdminPanel()" title="Open Admin Panel"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Admin Panel</span></button>
           <button class="nav-btn hidden" id="editTextsBtn" onclick="toggleTextEditMode()" title="Edit every text on the site (CoOwner+)"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg><span>Edit Texts</span></button>

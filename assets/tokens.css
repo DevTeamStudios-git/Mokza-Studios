@@ -1,0 +1,159 @@
+/* ========================================================================
+   MOKZA STUDIO - DESIGN TOKENS (Premium Cobalt)
+   One source of truth for colour, type, space, radius, elevation and motion.
+   Loaded before style.css by the site, and read by Mozora at build time
+   (mozora/vite-plugin.mjs extracts the top-level :root and [data-theme] blocks).
+   Rules for this file: only token blocks, no @media, no braces inside comments.
+   :root carries the light theme (also the no-JS fallback); [data-theme="dark"] overrides it.
+   Contrast figures (WCAG 2.1) are in docs/website-redesign-plan.md, section 3.2.
+   ======================================================================== */
+:root {
+  color-scheme: light;
+
+  /* Primitives */
+  --cobalt-500: #3569D4;
+  --cobalt-700: #244B9B;
+  --cobalt-300: #6D98EE;
+  --cobalt-200: #8BAFF5;
+  --midnight-950: #111722;
+  --midnight-900: #171D2A;
+  --midnight-800: #20283A;
+  --midnight-750: #252F43;
+  --midnight-700: #303B51;
+  --grey-50: #F4F6FA;
+  --slate-500: #606B7D;
+  --white: #FFFFFF;
+
+  /* Semantic: light */
+  --color-bg: #F4F6FA;
+  --color-bg-subtle: #EEF1F6;
+  --color-surface: #FFFFFF;
+  --color-surface-raised: #FFFFFF;
+  --color-border: #DDE2EC;
+  --color-border-strong: #8A94A6;
+  --color-text: #171D2A;
+  --color-text-secondary: #606B7D;
+  --color-text-muted: #606B7D;
+  --color-brand: #3569D4;
+  --color-brand-hover: #244B9B;
+  --color-brand-solid: #3569D4;
+  --color-brand-solid-hover: #244B9B;
+  --color-on-brand: #FFFFFF;
+  --color-brand-subtle: #E8EFFC;
+  --color-brand-subtle-text: #244B9B;
+  --color-focus: #3569D4;
+  --color-success: #1E7A4C;
+  --color-success-subtle: #E6F4EC;
+  --color-warning: #B4501A;
+  --color-warning-fill: #F0B35B;
+  --color-warning-subtle: #FDF1E3;
+  --color-danger: #C2333A;
+  --color-danger-solid: #C2333A;
+  --color-danger-subtle: #FBE9EA;
+  --color-on-status: #171D2A;
+  --overlay: rgba(17, 23, 34, 0.48);
+  --shadow-sm: 0 1px 2px rgba(23, 29, 42, 0.06);
+  --shadow-md: 0 4px 16px rgba(23, 29, 42, 0.08);
+  --shadow-lg: 0 16px 40px rgba(23, 29, 42, 0.12);
+
+  /* Type */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  /* Space (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+
+  /* Radius */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 999px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+  --transition-fast: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+
+  /* Overlay ramp (ink tints on light) */
+  --ov-03: rgba(23, 29, 42, 0.03);
+  --ov-04: rgba(23, 29, 42, 0.04);
+  --ov-05: rgba(23, 29, 42, 0.05);
+  --ov-06: rgba(23, 29, 42, 0.06);
+  --ov-08: rgba(23, 29, 42, 0.08);
+  --ov-1: rgba(23, 29, 42, 0.1);
+  --ov-12: rgba(23, 29, 42, 0.12);
+  --ov-15: rgba(23, 29, 42, 0.15);
+
+  /* Legacy aliases: existing site code and Mozora use these names. Keep them. */
+  --bg-primary: var(--color-bg);
+  --bg-secondary: var(--color-bg-subtle);
+  --bg-card: var(--color-surface);
+  --accent-primary: var(--color-brand);
+  --accent-secondary: var(--color-brand-hover);
+  --accent-solid: var(--color-brand-solid);
+  --accent-success: var(--color-success);
+  --accent-warning: var(--color-warning);
+  --accent-error: var(--color-danger);
+  --text-primary: var(--color-text);
+  --text-secondary: var(--color-text-secondary);
+  --text-muted: var(--color-text-muted);
+  --on-accent: var(--color-on-brand);
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Semantic: dark */
+  --color-bg: #111722;
+  --color-bg-subtle: #171D2A;
+  --color-surface: #20283A;
+  --color-surface-raised: #252F43;
+  --color-border: #303B51;
+  --color-border-strong: #7A879E;
+  --color-text: #F4F6FA;
+  --color-text-secondary: #A6B0C2;
+  --color-text-muted: #8E99AD;
+  --color-brand: #6D98EE;
+  --color-brand-hover: #8BAFF5;
+  --color-brand-solid: #3569D4;
+  --color-brand-solid-hover: #244B9B;
+  --color-on-brand: #FFFFFF;
+  --color-brand-subtle: #1B2A45;
+  --color-brand-subtle-text: #6D98EE;
+  --color-focus: #6D98EE;
+  --color-success: #4CC38A;
+  --color-success-subtle: rgba(76, 195, 138, 0.14);
+  --color-warning: #F0B35B;
+  --color-warning-fill: #F0B35B;
+  --color-warning-subtle: rgba(240, 179, 91, 0.14);
+  --color-danger: #F27A80;
+  --color-danger-solid: #C2333A;
+  --color-danger-subtle: rgba(242, 122, 128, 0.14);
+  --color-on-status: #171D2A;
+  --overlay: rgba(5, 8, 14, 0.64);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.24);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.32);
+
+  /* Overlay ramp (light tints on dark) */
+  --ov-03: rgba(244, 246, 250, 0.03);
+  --ov-04: rgba(244, 246, 250, 0.04);
+  --ov-05: rgba(244, 246, 250, 0.05);
+  --ov-06: rgba(244, 246, 250, 0.06);
+  --ov-08: rgba(244, 246, 250, 0.08);
+  --ov-1: rgba(244, 246, 250, 0.1);
+  --ov-12: rgba(244, 246, 250, 0.12);
+  --ov-15: rgba(244, 246, 250, 0.15);
+}
