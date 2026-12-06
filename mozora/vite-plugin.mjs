@@ -5,12 +5,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 
-const HOST_CSS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../assets/style.css');
+const HOST_CSS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../assets/tokens.css');
 const TOKENS_ID = 'virtual:mozora-host-tokens.css';
 const RESOLVED_TOKENS_ID = '\0' + TOKENS_ID;
 
-// Top-level blocks of the host stylesheet that only define tokens. Everything else in style.css
-// (body, navbar, admin panel...) is the host's and must not leak into Mozora.
+// Top-level blocks of the host token file that only define tokens. Everything else the host styles
+// (body, navbar, admin panel... in style.css) is the host's and must not leak into Mozora.
 const TOKEN_SELECTOR = /^(:root|\[data-theme="(?:light|dark)"\])$/;
 
 export function extractHostTokens(css) {
@@ -24,8 +24,8 @@ export function extractHostTokens(css) {
   return out.join('\n');
 }
 
-// Serves the host's design tokens to Mozora as a separate virtual module, read from assets/style.css
-// at build time (one source of truth, no copy to drift). Importing style.css itself would make it a
+// Serves the host's design tokens to Mozora as a separate virtual module, read from assets/tokens.css
+// at build time (one source of truth, no copy to drift). Importing tokens.css itself would make it a
 // chunk shared with the host's index.html, and Rollup would rename the host's CSS file.
 function mozoraHostTokens() {
   return {
@@ -37,8 +37,8 @@ function mozoraHostTokens() {
       if (id !== RESOLVED_TOKENS_ID) return null;
       this.addWatchFile(HOST_CSS);
       const tokens = extractHostTokens(fs.readFileSync(HOST_CSS, 'utf8'));
-      if (!tokens.includes(':root')) this.error('mozora-host-tokens: no :root token block found in assets/style.css');
-      return `/* Host design tokens, extracted from assets/style.css at build time. */\n${tokens}\n`;
+      if (!tokens.includes(':root')) this.error('mozora-host-tokens: no :root token block found in assets/tokens.css');
+      return `/* Host design tokens, extracted from assets/tokens.css at build time. */\n${tokens}\n`;
     },
   };
 }

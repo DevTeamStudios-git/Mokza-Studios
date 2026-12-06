@@ -74,6 +74,7 @@ Constraints the mockup must respect when built:
 
 ## Relation to the website redesign
 
-The planned website redesign (after Mozora) moves the public site to ivory, charcoal and copper. Mozora
+The website redesign moves the public site to a cobalt-blue identity (`docs/website-redesign-plan.md`);
+the host tokens now live in `assets/tokens.css`, which is what Mozora reads for neutrals. Mozora
 deliberately keeps indigo through its own `--mz-*` tokens. If the owner later wants Mozora to follow
-the copper accent, only `--mz-accent` and `--mz-highlight` change.
+the cobalt accent, only `--mz-accent` and `--mz-highlight` change.

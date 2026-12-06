@@ -653,7 +653,7 @@ function svgIcon(name, size = 24, color = 'currentColor') {
     'person': '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
     'sun': '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
     'moon': '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
-    'circle-green': '<circle cx="'+size/2+'" cy="'+size/2+'" r="'+size/4+'" fill="#38ef7d"/>',
+    'circle-green': '<circle cx="'+size/2+'" cy="'+size/2+'" r="'+size/4+'" style="fill:var(--accent-success)"/>',
     'download': '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
     'upload': '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 10 12 15 7 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
     'cloud': '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>',
@@ -1146,31 +1146,50 @@ function ensureDefaults() {
 }
 
 /* ── THEME (personal preference: saved choice, otherwise the OS preference) ── */
-var ICON_SUN = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
-var ICON_MOON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+// Same storage key and attribute as the inline <head> script, mozora/web/theme.ts and the workspace tools.
+var THEME_KEY = 'mokza_theme_forced';
+var THEME_COLOR = { light: '#F4F6FA', dark: '#111722' };
+var _themeReady = false, _themeAnimTimer = null;
+function savedTheme() { var t = null; try { t = localStorage.getItem(THEME_KEY); } catch (e) {} return (t === 'light' || t === 'dark') ? t : null; }
+function systemTheme() { return (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark'; }
+function prefersReducedMotion() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
 function initTheme() {
-  var t = null;
-  try { t = localStorage.getItem('mokza_theme_forced'); } catch (e) {}
-  if (t !== 'light' && t !== 'dark') t = (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
-  applyTheme(t, false);
+  applyTheme(savedTheme() || systemTheme(), false);
+  _themeReady = true;   // from here on, theme changes may cross-fade
   if (window.matchMedia) {
     var mq = matchMedia('(prefers-color-scheme: light)');
-    var follow = function(e) { var saved = null; try { saved = localStorage.getItem('mokza_theme_forced'); } catch (x) {} if (!saved) applyTheme(e.matches ? 'light' : 'dark', false); };
+    var follow = function(e) { if (!savedTheme()) applyTheme(e.matches ? 'light' : 'dark', false); };
     if (mq.addEventListener) mq.addEventListener('change', follow);
   }
+  // Another tab changed (or cleared) the choice: follow it.
+  window.addEventListener('storage', function(e) { if (e.key === THEME_KEY) applyTheme(savedTheme() || systemTheme(), false); });
 }
 function applyTheme(t, persist) {
+  if (t !== 'light' && t !== 'dark') t = systemTheme();
+  var root = document.documentElement;
+  if (_themeReady && t !== state.theme && !prefersReducedMotion()) {
+    root.classList.add('theme-switching');
+    clearTimeout(_themeAnimTimer);
+    _themeAnimTimer = setTimeout(function() { root.classList.remove('theme-switching'); }, 260);
+  }
   state.theme = t;
-  document.documentElement.setAttribute('data-theme', t);
+  root.setAttribute('data-theme', t);
   var app = document.getElementById('app'); if (app) app.className = 'app ' + t;
-  var ic = document.getElementById('themeIcon'); if (ic) ic.innerHTML = t === 'dark' ? ICON_SUN : ICON_MOON;
-  var btn = document.getElementById('themeBtn'); if (btn) btn.title = t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
-  if (persist !== false) { try { localStorage.setItem('mokza_theme_forced', t); } catch (e) {} }
+  document.querySelectorAll('[data-theme-value]').forEach(function(b) { b.setAttribute('aria-pressed', b.getAttribute('data-theme-value') === t ? 'true' : 'false'); });
+  var meta = document.getElementById('themeColorMeta'); if (meta) meta.setAttribute('content', THEME_COLOR[t]);
+  if (persist !== false) { try { localStorage.setItem(THEME_KEY, t); } catch (e) {} }
+  // Let an open workspace tool follow without a reload (tools that do not listen simply ignore it).
+  var frame = document.getElementById('wsFrame');
+  if (frame && frame.contentWindow) { try { frame.contentWindow.postMessage({ type: 'mokza-theme', theme: t }, window.location.origin); } catch (e) {} }
 }
-function toggleTheme() {
-  applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+// 'light' | 'dark' saves a manual choice; 'system' clears it and follows the OS again.
+function setThemeChoice(v) {
+  if (v === 'system') { try { localStorage.removeItem(THEME_KEY); } catch (e) {} applyTheme(systemTheme(), false); }
+  else applyTheme(v);
   if (state.adminMenuOpen && typeof renderAdminContent === 'function') renderAdminContent();
 }
+function toggleTheme() { setThemeChoice(state.theme === 'dark' ? 'light' : 'dark'); }
+window.setThemeChoice = setThemeChoice;
 
 /* ── NAVIGATION ── */
 function renderNavigation() {
@@ -1984,7 +2003,7 @@ function renderMeetingModal() {
   list.innerHTML = state.meetingParticipants.map(function(p) {
     var isMe = p.name === state.currentUser.username;
     return '<div style="display:flex;align-items:center;gap:.6rem;padding:.6rem;border-radius:var(--radius-md);margin-bottom:.5rem;background:' + (isMe ? 'var(--ov-08)' : 'transparent') + ';border:1px solid ' + (isMe ? 'var(--accent-primary)' : 'transparent') + ';">\
-      <div style="width:32px;height:32px;border-radius:50%;background:var(--accent-primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem">' + p.name[0].toUpperCase() + '</div>\
+      <div style="width:32px;height:32px;border-radius:50%;background:var(--accent-solid);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem">' + p.name[0].toUpperCase() + '</div>\
       <div style="flex:1;min-width:0;">\
         <div style="font-size:.85rem;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escHtml(p.name) + (p.host ? ' <span style="font-size:.7rem;opacity:.6">(Host)</span>' : '') + (isMe ? ' <span style="font-size:.7rem;opacity:.6">(You)</span>' : '') + '</div>\
         <div style="font-size:.75rem;color:var(--text-muted);display:flex;gap:.4rem;align-items:center">\
@@ -2026,7 +2045,7 @@ function renderHubAct() {
 function renderHubTasks() {
   var tasks = state.tasks || [];
   document.getElementById('hubTaskContent').innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem"><h2 style="color:var(--accent-primary);font-size:1.05rem">' + svgIcon('memo', 20) + ' Task Board</h2>' + (canAccess('Developer') ? '<button class="hub-qa-btn" onclick="openAddTaskModal()">+ Add Task</button>' : '') + '</div>' + (tasks.length ? tasks.map(function(t) {
-    return '<div class="task-item ' + (t.done ? 'done' : '') + ' ' + t.priority + '"><div class="task-checkbox ' + (t.done ? 'checked' : '') + '" onclick="toggleTask(\'' + escHtml(t.id) + '\');renderHubTasks()">' + (t.done ? '✓' : '') + '</div><div style="flex:1;"><div class="task-title" style="' + (t.done ? 'text-decoration:line-through' : '') + '">' + escHtml(t.title) + '</div>' + (t.description ? '<div class="task-meta">' + escHtml(t.description) + '</div>' : '') + '<div class="task-meta"><span class="task-priority ' + t.priority + '">' + t.priority.toUpperCase() + '</span>' + (t.assignee ? ' · ' + svgIcon('person', 20) + ' ' + escHtml(t.assignee) : '') + (t.dueDate ? ' · ' + svgIcon('calendar', 20) + ' ' + escHtml(t.dueDate) : '') + ' · by ' + escHtml(t.author) + '</div></div>' + (canAccess('Developer') ? '<button class="btn-icon" onclick="deleteTask(\'' + escHtml(t.id) + '\');renderHubTasks()" style="color:#f5576c;font-size:1rem">' + svgIcon('trash', 20) + '</button>' : '') + '</div>';
+    return '<div class="task-item ' + (t.done ? 'done' : '') + ' ' + t.priority + '"><div class="task-checkbox ' + (t.done ? 'checked' : '') + '" onclick="toggleTask(\'' + escHtml(t.id) + '\');renderHubTasks()">' + (t.done ? '✓' : '') + '</div><div style="flex:1;"><div class="task-title" style="' + (t.done ? 'text-decoration:line-through' : '') + '">' + escHtml(t.title) + '</div>' + (t.description ? '<div class="task-meta">' + escHtml(t.description) + '</div>' : '') + '<div class="task-meta"><span class="task-priority ' + t.priority + '">' + t.priority.toUpperCase() + '</span>' + (t.assignee ? ' · ' + svgIcon('person', 20) + ' ' + escHtml(t.assignee) : '') + (t.dueDate ? ' · ' + svgIcon('calendar', 20) + ' ' + escHtml(t.dueDate) : '') + ' · by ' + escHtml(t.author) + '</div></div>' + (canAccess('Developer') ? '<button class="btn-icon" onclick="deleteTask(\'' + escHtml(t.id) + '\');renderHubTasks()" style="color:var(--accent-error);font-size:1rem">' + svgIcon('trash', 20) + '</button>' : '') + '</div>';
   }).join('') : '<div style="text-align:center;padding:3rem;opacity:.4">No tasks yet</div>');
 }
 
@@ -2134,7 +2153,7 @@ function renderHubChatMsgs() {
   if (!msgs.length) { el.innerHTML = '<div style="text-align:center;opacity:.5;padding:2.5rem;font-size:.88rem">No messages yet. Say hello! 👋</div>'; return; }
   el.innerHTML = msgs.map(function(m) {
     var rankCls = m.isBot ? 'is-bot' : m.rank === 'Owner' ? 'is-owner' : m.rank === 'CoOwner' ? 'is-coowner' : '';
-    return '<div class="chat-message"><div class="chat-avatar" style="background:var(--accent-primary);color:var(--on-accent)">' + escHtml((m.from || '?')[0].toUpperCase()) + '</div><div class="chat-msg-body"><div class="chat-msg-meta"><span class="chat-author ' + rankCls + '">' + escHtml(m.from) + verifiedBadge(m.rank, m.isBot) + (m.isBot ? ' <span class="badge badge-gold">BOT</span>' : '') + '</span><span class="chat-time">' + escHtml(m.t || '') + '</span></div><div class="chat-text">' + fmtChat(m.text) + '</div>' + (m.embed ? '<div class="chat-embed">' + m.embed + '</div>' : '') + '</div></div>';
+    return '<div class="chat-message"><div class="chat-avatar" style="background:var(--accent-solid);color:var(--on-accent)">' + escHtml((m.from || '?')[0].toUpperCase()) + '</div><div class="chat-msg-body"><div class="chat-msg-meta"><span class="chat-author ' + rankCls + '">' + escHtml(m.from) + verifiedBadge(m.rank, m.isBot) + (m.isBot ? ' <span class="badge badge-gold">BOT</span>' : '') + '</span><span class="chat-time">' + escHtml(m.t || '') + '</span></div><div class="chat-text">' + fmtChat(m.text) + '</div>' + (m.embed ? '<div class="chat-embed">' + m.embed + '</div>' : '') + '</div></div>';
   }).join('');
   el.scrollTop = nearBottom ? el.scrollHeight : prevTop;
 }
@@ -2502,7 +2521,7 @@ function renderSettingsSection(id) {
   var el = document.getElementById('settingsContent');
   if (!el) return;
   var sections = {
-    general: '<h3>' + svgIcon('gear', 20) + ' General</h3><div class="s-row"><div class="s-info"><div class="s-name">Theme</div><div class="s-desc">Light / Dark (personal)</div></div><div class="s-ctrl"><select class="s-select" onchange="applyHubTheme(this.value)"><option value="light" ' + (state.theme === 'light' ? 'selected' : '') + '>' + svgIcon('sun', 20) + ' Light</option><option value="dark" ' + (state.theme === 'dark' ? 'selected' : '') + '>' + svgIcon('moon', 20) + ' Dark</option></select></div></div>',
+    general: '<h3>' + svgIcon('gear', 20) + ' General</h3><div class="s-row"><div class="s-info"><label class="s-name" for="settingsTheme">Theme</label><div class="s-desc">Light, dark, or follow your system (personal)</div></div><div class="s-ctrl"><select class="s-select" id="settingsTheme" onchange="applyHubTheme(this.value)">' + (function(cur) { return [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']].map(function(o) { return '<option value="' + o[0] + '"' + (cur === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join(''); })(savedTheme() || 'system') + '</select></div></div>',
     security: '<h3>' + svgIcon('lock', 20) + ' Security</h3><div class="s-row"><div class="s-info"><div class="s-name">Raid Mode</div><div class="s-desc">Lock site to public</div></div><div class="s-ctrl"><label class="s-toggle"><input type="checkbox" ' + (state.raidMode ? 'checked' : '') + ' onchange="state.raidMode=this.checked;saveToFirestore()"><div class="s-toggle-track"></div></label>' + (canAccess('CoOwner') ? '' : '<span class="s-lock">' + svgIcon('lock', 20) + ' CoOwner+</span>') + '</div></div>',
     data: '<h3>' + svgIcon('save', 20) + ' Data & Backup</h3><div class="s-row"><div class="s-info"><div class="s-name">Export JSON</div><div class="s-desc">Download full site data</div></div><div class="s-ctrl"><button class="hub-qa-btn" onclick="exportWebsiteState()">' + svgIcon('inbox', 20) + ' Export</button>' + (canAccess('Developer') ? '' : '<span style="opacity:.38">Dev+</span>') + '</div></div><div class="s-row"><div class="s-info"><div class="s-name">Import JSON</div><div class="s-desc">Restore from backup</div></div><div class="s-ctrl"><button class="hub-qa-btn" onclick="importWebsiteState()">' + svgIcon('outbox', 20) + ' Import</button>' + (canAccess('CoOwner') ? '' : '<span style="opacity:.38">CoOwner+</span>') + '</div></div>',
     devtools: '<h3>' + svgIcon('wrench', 20) + ' Developer Tools</h3><div class="s-row"><div class="s-info"><div class="s-name">Force Firestore Sync</div><div class="s-desc">Push all data to cloud now</div></div><div class="s-ctrl"><button class="hub-qa-btn" onclick="saveToFirestore();showNotification(\'Synced\',\'\',\'success\')">' + svgIcon('rocket', 20) + ' Sync</button>' + (canAccess('Developer') ? '' : '<span style="opacity:.38">Dev+</span>') + '</div></div>'
@@ -2510,8 +2529,7 @@ function renderSettingsSection(id) {
   el.innerHTML = sections[id] || '<div style="opacity:.4">Section not found</div>';
 }
 function applyHubTheme(v) {
-  applyTheme(v);
-  renderPage();
+  setThemeChoice(v);
 }
 
 /* ── EXPORT/IMPORT ── */
